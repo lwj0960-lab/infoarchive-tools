@@ -173,6 +173,8 @@ select{width:100%;height:46px;margin-top:5px;border:1px solid var(--muted);backg
 .one:first-child{margin-top:0}
 .pad{margin-top:9px}
 .group.expense{grid-template-columns:repeat(3,minmax(0,1fr))}
+.withholdingChoices{grid-template-columns:minmax(0,1fr)}
+.withholdingChoices span{min-height:44px;text-align:left;align-items:flex-start;padding-inline:10px}
 .group.expense span{font-size:12px;padding-inline:2px}
 .headnum{font-size:clamp(33px,5vw,49px);line-height:1.2;font-weight:800;color:var(--blue);letter-spacing:-.055em;white-space:nowrap}
 .headnum.large{font-size:clamp(26px,3.9vw,36px)}
@@ -238,11 +240,21 @@ details{padding-top:3px}
   </div>
   <div class="layout">
     <div class="controls">
+      <fieldset aria-describedby="withholdingLaw withholdingExceptions">
+        <legend>원천징수율</legend>
+        <div class="group withholdingChoices">
+          <label><input class="sr" type="radio" name="withholdingRate" value="3" checked><span>3.3% · 2026년 지급분</span></label>
+          <label><input class="sr" type="radio" name="withholdingRate" value="2"><span>2.2% · 2027.1.1 이후 지급분(개정안)</span></label>
+        </div>
+        <p class="note" id="withholdingLaw">2026-12-02 국회 본회의 통과 소득세법 개정안(부칙 제16조) 기준이며 공포·적용 여부는 지급 시점에 확인 필요</p>
+        <p class="note" id="withholdingExceptions">의료보건용역·보험모집인·방문판매원·음료품 계약배달 판매원은 3% 유지</p>
+        <p class="note">B의 귀속연도 표시는 비교용이며, 실제 소득 귀속연도는 지급일과 다를 수 있습니다.</p>
+      </fieldset>
       <div class="one">
         <label for="contract">계약금액(세전)</label>
         <div class="field"><input id="contract" type="text" inputmode="numeric" autocomplete="off" value="1,000,000" aria-describedby="contractNote vatNote"><span>원</span></div>
         <p id="contractNote" class="err"></p>
-        <p id="vatNote" class="note">3.3% 적용 계약만 계산합니다. 2027년 이후 지급분은 계약에 적용되는 원천징수율부터 확인하세요. 면세 요건을 갖춘 940*** 인적용역은 계약금액에 부가가치세가 붙지 않습니다.</p>
+        <p id="vatNote" class="note"><span id="contractRateScope">3.3%</span> 적용 계약만 계산합니다. 2027년 이후 지급분은 계약에 적용되는 원천징수율부터 확인하세요. 면세 요건을 갖춘 940*** 인적용역은 계약금액에 부가가치세가 붙지 않습니다.</p>
       </div>
       <div class="one" id="reverseLine">
         <label for="goal">실수령 얼마를 받으려면?</label>
@@ -254,8 +266,8 @@ details{padding-top:3px}
       <h3>예상 실수령액</h3>
       <div class="headnum" id="contractNet" aria-live="polite" aria-atomic="true"></div>
       <table class="sheet"><caption class="sr">계약 건별 공제와 목표 실수령 역산</caption><tbody>
-        <tr><th scope="row">소득세 (3%)</th><td id="contractTax"></td></tr>
-        <tr><th scope="row">개인지방소득세 (0.3%)</th><td id="contractLocal"></td></tr>
+        <tr><th scope="row" id="contractTaxLabel">소득세 (3%)</th><td id="contractTax"></td></tr>
+        <tr><th scope="row" id="contractLocalLabel">개인지방소득세 (0.3%)</th><td id="contractLocal"></td></tr>
         <tr><th scope="row">공제 합계</th><td id="contractPaid"></td></tr>
         <tr><th scope="row">필요 최소 계약금액</th><td id="goalContract"></td></tr>
         <tr><th scope="row">그때의 실제 실수령</th><td id="goalNet"></td></tr>
@@ -264,7 +276,7 @@ details{padding-top:3px}
   </div>
 </section>
 <section class="calculator" aria-labelledby="taxTitle">
-  <div class="zone-head"><h2 id="taxTitle"><span class="tag" lang="en">B</span> 5월 종합소득세</h2><span class="tag">2026년 귀속</span></div>
+  <div class="zone-head"><h2 id="taxTitle"><span class="tag" lang="en">B</span> 5월 종합소득세</h2><span class="tag" id="taxYear">2026년 귀속</span></div>
   <div class="layout">
     <div class="controls">
       <div class="presets" role="group" aria-label="연간 소득 빠른 선택">
@@ -313,7 +325,7 @@ details{padding-top:3px}
         <p id="gap" class="note"></p>
         <table class="sheet"><caption class="sr">5월 종합소득세 계산 내역</caption><thead><tr><th scope="col">계산 항목</th><th scope="col">금액 · 요율</th></tr></thead><tbody id="annualRows"></tbody></table>
         <table class="sheet"><caption class="sr">기납부세액과 정산액</caption><thead><tr><th scope="col">기납부세액 · 정산</th><th scope="col">금액</th></tr></thead><tbody id="paidRows"></tbody></table>
-        <p class="note">원천징수는 연 수입에 3.3%를 한 번 적용한 추정으로, 지급 건별 실제 원천징수 합계와 다를 수 있습니다.</p>
+        <p class="note">원천징수는 연 수입에 <span id="annualRateNotice">3.3%</span>를 한 번 적용한 추정으로, 지급 건별 실제 원천징수 합계와 다를 수 있습니다.</p>
       </div>
     </div>
   </div>
@@ -321,10 +333,10 @@ details{padding-top:3px}
 <details>
   <summary>계산 기준과 가정</summary>
   <p id="assumptions"></p>
-  <p><b>계약금과 역산</b>　소득세는 계약금의 3%를 원 미만 절사하고, 개인지방소득세는 그 세액의 10%에서 10원 미만을 버립니다. 역산은 절사로 생기는 차이를 반영해 목표에 처음 도달하는 세전 계약금액을 찾습니다.</p>
+  <p><b>계약금과 역산</b>　소득세는 계약금의 <span id="detailsIncomeTax">3%</span>를 원 미만 절사하고, 개인지방소득세는 그 세액의 10%에서 10원 미만을 버립니다. 역산은 절사로 생기는 차이를 반영해 목표에 처음 도달하는 세전 계약금액을 찾습니다.</p>
   <p><b>사업·근로소득</b>　수입에서 필요경비를 빼고 0원 이상으로 두며, 근로소득금액은 총급여에서 근로소득공제(소득세법 제47조, 최대 2,000만 원)를 뺍니다. 기준경비율 방식은 적격 증빙이 있는 주요경비와 수입×기준경비율만 합산하는 단순 모델입니다. 주요경비는 영수증 등 증빙을 확인해야 하며, 비교소득금액에 따른 상한은 반영하지 않습니다.</p>
   <p><b>세금</b>　기본공제(소득세법 제50조)는 본인과 부양가족 1인당 150만 원입니다. 공제 후 기본세율 6~45%(소득세법 제55조)를 적용합니다. 근로소득이 없을 때에만 표준세액공제 7만 원을 적용합니다. 신고분 지방소득세는 이 모델에서 국세 결정세액의 10%로 단순화하고 10원 미만을 버립니다.</p>
-  <p><b>기납부세액</b>　프리랜서 원천징수분은 연간 수입에 3.3% 규칙을 한 번 적용한 근사값입니다. 실제 지급 건마다 원천징수한 금액의 합계와 다를 수 있습니다. 근로소득 기납부세액은 근로소득만 있을 때의 결정세액과 지방소득세를 합친 근사값입니다.</p>
+  <p><b>기납부세액</b>　프리랜서 원천징수분은 연간 수입에 <span id="detailsPaidRate">3.3%</span> 규칙을 한 번 적용한 근사값입니다. 실제 지급 건마다 원천징수한 금액의 합계와 다를 수 있습니다. 근로소득 기납부세액은 근로소득만 있을 때의 결정세액과 지방소득세를 합친 근사값입니다.</p>
   <p><b>미반영</b>　국민연금·노란우산·연금계좌·기부금·월세 등 다른 소득공제·세액공제, 근로소득세액공제, 중간예납, 성실신고, 가산세, 건강보험 지역가입자 보험료. 실제 신고 방식 및 공제 자격은 따로 확인하세요.</p>
 </details>
 <nav class="articleNav" aria-label="인포아카이브 더 보기">
@@ -350,18 +362,19 @@ const settings=Object.freeze({
 });
 const initial=Object.freeze({...settings.worker,wages:0,contract:1000000,goal:1000000});
 const taxBrackets=[[14000000,6,0],[50000000,15,1260000],[88000000,24,5760000],[150000000,35,15440000],[300000000,38,19940000],[500000000,40,25940000],[1000000000,42,35940000],[Infinity,45,65940000]];
-function withhold(gross){
-  const tax=Math.floor(gross*3/100), local=Math.floor(tax/100)*10;
+function withhold(gross,nationalRate=3){
+  const tax=Math.floor(gross*nationalRate/100), local=Math.floor(tax/100)*10;
   const paid=tax+local;
   return {gross,tax,local,paid,net:gross-paid};
 }
-function inverse(goal){
-  // net(g)=0.967g + e, 0<=e<11. 지방세의 계단 때문에 net(g)는 단조가 아니다.
+function inverse(goal,nationalRate=3){
+  // net(g)=factor*g/1000 + e, 0<=e<11. 지방세의 계단 때문에 net(g)는 단조가 아니다.
   // 첫 후보 이전은 n< T; 끝 후보에서는 n>=T. 따라서 작은 범위의 순차 탐색이 전역 최솟값이다.
-  const lo=Math.max(0,Math.ceil((goal-11)*1000/967));
-  const hi=Math.ceil(goal*1000/967);
+  const factor=1000-nationalRate*11;
+  const lo=Math.max(0,Math.ceil((goal-11)*1000/factor));
+  const hi=Math.ceil(goal*1000/factor);
   for(let g=lo;g<=hi;g++){
-    const row=withhold(g);
+    const row=withhold(g,nationalRate);
     if(row.net>=goal) return row;
   }
   throw new RangeError('역산 범위를 벗어났습니다.');
@@ -380,7 +393,7 @@ function liability(taxableCents,credit){
   const local=Math.floor(national/(100*SCALE))*10;
   return {rate,offset,tax:calculated/SCALE,national:national/SCALE,local,total:(national+local*SCALE)/SCALE,totalUnits:national+local*SCALE};
 }
-function annual(x){
+function annual(x,nationalRate=3){
   const {income,wages,dependents,industry,mode,major,direct}=x;
   const [basic,extra,standard]=rates[industry];
   const expenses=mode==='simple'
@@ -395,7 +408,7 @@ function annual(x){
   const credit=wages===0?70000:0;
   const due=liability(base,credit);
   const wageDue=wages===0?{total:0,totalUnits:0}:liability(Math.max(0,earned-deductions*100),0);
-  const freelance=withhold(income);
+  const freelance=withhold(income,nationalRate);
   const paidUnits=freelance.paid*SCALE+wageDue.totalUnits, paid=paidUnits/SCALE;
   const settle=(paidUnits-due.totalUnits)/SCALE;
   const denominator=income+wages;
@@ -412,6 +425,7 @@ const rateText=n=>(n/10).toFixed(1)+'%';
 const inputs=['contract','goal','income','wages','dependents','major','direct'];
 const buttons=[...document.querySelectorAll('[data-preset]')];
 const expenseRadios=[...document.querySelectorAll('[name=expenseMode]')];
+const withholdingRadios=[...document.querySelectorAll('[name=withholdingRate]')];
 const moneyRows=[
   ['필요경비','expenses'],['사업소득금액','business'],['근로소득공제','wageDeduction'],
   ['근로소득금액','earned'],['종합소득금액','comprehensive'],['기본공제','deductions'],
@@ -440,13 +454,15 @@ function row(tbody,label,value,style=''){
   const td=document.createElement('td');td.textContent=value;
   tr.append(th,td);tbody.appendChild(tr);
 }
-function updateContract(values,valid){
-  const a=valid.contract?withhold(values.contract):null, b=valid.goal?inverse(values.goal):null;
+function updateContract(values,valid,nationalRate){
+  const a=valid.contract?withhold(values.contract,nationalRate):null, b=valid.goal?inverse(values.goal,nationalRate):null;
+  put('contractTaxLabel','소득세 ('+nationalRate+'%)');
+  put('contractLocalLabel','개인지방소득세 (0.'+nationalRate+'%)');
   headline('contractNet',a?.net??null);
   put('contractTax',a?won(a.tax):'—');put('contractLocal',a?won(a.local):'—');put('contractPaid',a?won(a.paid):'—');
   put('goalContract',b?won(b.gross):'—');put('goalNet',b?won(b.net):'—');
 }
-function updateAnnual(x,r){
+function updateAnnual(x,r,withholdingLabel){
   // 표시된 기납부·총부담을 원 단위로 계산해, 화면의 등식도 항상 일치시킨다.
   const displaySettlement=Math.round(r.paid)-Math.round(r.total);
   const category=displaySettlement>0?'환급':displaySettlement<0?'추가납부':'정산액 없음';
@@ -460,7 +476,7 @@ function updateAnnual(x,r){
   const a=$('annualRows'),b=$('paidRows');
   a.textContent='';b.textContent='';
   for(const [label,key,mode] of moneyRows) row(a,label,mode==='rate'?r[key]+'%':won(r[key]),mode==='focus'?'focus':'');
-  row(b,'3.3% 원천징수',won(r.freelance.paid));
+  row(b,withholdingLabel+' 원천징수',won(r.freelance.paid));
   row(b,'근로소득분(근사)',won(r.wageDue));
   row(b,'기납부세액 합계',won(r.paid));
   row(b,category,won(Math.abs(displaySettlement)),'focus');
@@ -476,7 +492,14 @@ function render(){
     put(key+'Note',valid[key]?'':key==='dependents'?'0~999명 범위의 정수로 입력하세요.':'0~'+won(limit)+' 범위의 정수로 입력하세요.');
     values[key]=valid[key]?Number(raw):0;
   }
-  updateContract(values,valid);
+  const nationalRate=Number(withholdingRadios.find(e=>e.checked).value);
+  const withholdingLabel=nationalRate+'.'+nationalRate+'%';
+  updateContract(values,valid,nationalRate);
+  put('contractRateScope',withholdingLabel);
+  put('taxYear',nationalRate===2?'2027년 귀속':'2026년 귀속');
+  put('annualRateNotice',withholdingLabel);
+  put('detailsIncomeTax',nationalRate+'%');
+  put('detailsPaidRate',withholdingLabel);
   const mode=expenseRadios.find(e=>e.checked).value;
   const industry=$('industry').value;
   const x={...values,mode,industry};
@@ -499,7 +522,7 @@ function render(){
   }
   $('annualInvalid').hidden=!invalid;
   $('annualResult').hidden=invalid;
-  if(!invalid) updateAnnual(x,annual(x));
+  if(!invalid) updateAnnual(x,annual(x,nationalRate),withholdingLabel);
 }
 function formatInput({target:el}){
   const raw=el.value.normalize('NFKC');
@@ -521,9 +544,13 @@ function setFields(values){
 }
 for(const input of inputs)$(input).addEventListener('input',formatInput);
 for(const input of expenseRadios)input.addEventListener('change',render);
+for(const input of withholdingRadios)input.addEventListener('change',render);
 for(const button of buttons)button.addEventListener('click',()=>setFields(settings[button.dataset.preset]));
 $('industry').addEventListener('change',render);
-$('reset').addEventListener('click',()=>setFields(initial));
+$('reset').addEventListener('click',()=>{
+  for(const input of withholdingRadios)input.checked=input.value==='3';
+  setFields(initial);
+});
 render();
 </script>
 </body>
