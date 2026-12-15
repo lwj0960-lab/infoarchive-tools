@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="프리랜서 계약금액과 실수령액을 비교하고 원천징수와 5월 종합소득세 환급·추가납부를 시뮬레이션합니다.">
+<link rel="icon" href="data:,">
+<title>3.3% 프리랜서·N잡러 원천징수 &amp; 5월 종합소득세 계산기 | 인포아카이브</title>
+<style>
+:root{--paper:#fafaf8;--ink:#191b1f;--muted:#555960;--line:#d6d6d2;--blue:#174fdf;--wash:#eeefec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,fieldset,legend{margin:0;padding:0;border:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+button,label,summary{cursor:pointer}
+button,a,summary,label,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;background:transparent}
+:focus-visible,input[type=radio]:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.page{width:min(860px,100% - 56px);margin:auto;padding:25px 0 38px}
+.mast,.row,.section-head,.article,.hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{border-bottom:3px solid var(--ink);padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;letter-spacing:-.065em}
+.mark{width:24px;height:22px;color:var(--blue)}
+.serial{font:700 11px/1.25 Arial,sans-serif;letter-spacing:.14em;white-space:nowrap}
+.hero{position:relative;padding:25px 0 27px;border-bottom:1px solid var(--ink)}
+.hero svg{flex:none;width:101px;color:var(--ink)}
+h1{font-size:clamp(26px,3.65vw,34px);line-height:1.38;letter-spacing:-.065em;font-weight:900}
+h1 em{font:inherit;color:var(--blue)}
+.subtitle{font-size:14px;color:var(--muted);margin-top:8px}
+.calculator{display:grid;grid-template-columns:46% minmax(0,1fr);padding:26px 0 29px;border-bottom:1px solid var(--ink)}
+.controls{min-width:0;padding-right:26px;border-right:1px solid var(--line)}
+.output{min-width:0;padding-left:26px}
+h2{font-size:19px;letter-spacing:-.045em;line-height:1.4;font-weight:800}
+h3,legend{font-size:15px;font-weight:700;letter-spacing:-.04em}
+.section-head{margin-bottom:12px;min-height:29px}
+.section-head small{color:var(--muted);font-size:12px;text-align:right}
+.reset{display:flex;align-items:center;gap:5px;min-height:44px;margin:-8px 0;padding:0 1px;font-size:13px;color:var(--muted)}
+.reset:hover{text-decoration:underline}
+.presets,.group,.pair,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:17px}
+.presets button{min-height:60px;border:1px solid var(--line);border-radius:5px;font-size:12px;line-height:1.5;padding:6px 1px}
+.presets b{display:block;letter-spacing:-.04em;font-size:14px}
+.presets button:hover,.presets button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.presets button[aria-pressed=true]{border-width:2px;padding:5px 0}
+label{font-size:13px;font-weight:700}
+.pair{margin-top:11px}
+fieldset,.pair>div{min-width:0}.pair:has(#children)>div>label{display:flex;align-items:flex-end;min-height:3.1em}
+.pair .field{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--muted);border-radius:4px;padding:0 10px;margin-top:5px}
+.field:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+.field input{width:100%;height:46px;background:transparent;outline:0;padding:0;border:0;text-align:right;font-size:20px;font-weight:700;letter-spacing:-.025em}
+.field input.long{font-size:16px}
+.field span{font-size:13px;color:var(--muted);white-space:nowrap;flex:none}
+.err,.note,.warn{font-size:12px;line-height:1.55;color:var(--muted);margin:7px 0 0}
+.err:empty,.warn:empty{display:none}
+.err,.warn{margin-top:4px;color:var(--ink);font-weight:700}
+.err{font-size:11.5px}
+.err:before,.warn:before{content:"";display:inline-block;vertical-align:middle;margin:0 5px 2px 0;width:3px;height:12px;background:var(--blue)}
+.block{margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}
+.school{margin-top:13px}
+.school legend{font-size:13px}
+.group{grid-template-columns:1.6fr 1fr;gap:3px;background:var(--wash);padding:3px;margin-top:5px;border-radius:5px}
+.group label{position:relative;min-width:0}
+.group span{display:flex;align-items:center;justify-content:center;min-height:46px;color:var(--muted);border-radius:3px;line-height:1.45;text-align:center;padding:3px;flex-direction:column}
+.group small{display:block;font-size:11px;font-weight:400}
+.group input:checked+span{background:var(--ink);color:#fff}
+.row{font-size:14px;margin-top:10px;flex-wrap:wrap;gap:4px 10px}
+.row span{color:var(--muted)}
+.row b{font-size:16px;white-space:nowrap}
+#headline{font-size:clamp(38px,5vw,49px);line-height:1.2;font-weight:800;color:var(--blue);letter-spacing:-.055em;white-space:nowrap}
+#headline.large{font-size:clamp(27px,3.9vw,37px)}
+#headline .unit{font-size:.52em;margin-left:4px}
+#household{font-weight:600;font-size:13px}
+.saving{margin-top:16px;border-block:1px solid var(--line);padding:12px 0 14px}
+.split>div{min-width:0}
+.split>div+div{padding-left:13px;border-left:1px solid var(--line)}
+.split dt{font-size:12px;color:var(--muted)}
+.split dd{margin-top:4px;font-weight:700;font-size:18px;color:var(--blue);white-space:nowrap}
+.split dd.large{font-size:14px}
+#allocation{font-size:15px;font-weight:700;margin-bottom:6px}
+#caution{border-left:2px solid var(--ink);padding-left:10px;font-size:13px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;border-block:1px solid var(--ink)}
+th,td{padding:8px 3px;border-bottom:1px solid var(--line);text-align:right}
+tr>:first-child{text-align:left;width:32%}
+tbody tr:last-child>*{border-bottom:0}
+thead th{color:var(--muted);font-size:13px;letter-spacing:-.045em}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tfoot th,tfoot td,.focus th,.focus td{font-weight:700}
+tfoot th,tfoot td{border-top:1px solid var(--ink);border-bottom:0}
+.focus{background:var(--wash)}
+.focus td:last-child{color:var(--blue)}
+#compare tr>:first-child{width:33%}
+#compare td{font-size:13px}
+td.wide,#compare td.wide{font-size:12px;letter-spacing:-.04em}
+#details tr.minor>*{font-size:12px;color:var(--muted);padding-block:4px}
+#details tr.minor th{padding-left:9px}
+#details tr.minor td.wide{font-size:11px}
+#details tr.major{font-weight:700}
+#details tr.major th{font-weight:700}
+#details tbody th,#details tfoot th{font-size:13px}
+#details tbody .minor th{font-size:12px}
+#details tfoot tr:last-child{color:var(--blue)}
+#details.only tr>:first-child{width:50%}
+#details.only tr>:nth-child(3){display:none}
+#breakdown .section-head,.compare .section-head{margin-bottom:8px}
+details{border-bottom:1px solid var(--ink)}
+summary{padding:17px 0;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";float:right}
+details[open] summary:after{content:"－"}
+details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+details b{color:var(--ink)}
+.article{color:inherit;text-decoration:none;padding:19px 0;border-bottom:1px solid var(--line)}
+.article:last-of-type{border-color:var(--ink)}
+.article span{font-size:16px;font-weight:700}
+.article small{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:400}
+.article svg{flex:none;width:23px}
+.article:hover,.article:focus-visible{color:var(--blue)}
+footer{font-size:12px;line-height:1.75;color:var(--muted);padding-top:15px}
+@media(max-width:760px){
+ .page{width:min(100% - 36px,540px);padding-top:16px}
+ .mast{padding-bottom:9px;border-bottom-width:2px}
+ .brand{font-size:17px}.serial{font-size:10px;letter-spacing:.09em}.mark{width:21px}
+ .hero{padding:18px 0}.hero svg{position:absolute;right:0;top:19px;width:57px}
+ h1{font-size:clamp(22px,6.4vw,30px)}h1 span{display:block}
+ .subtitle{font-size:12px}
+ .calculator{display:block;padding:18px 0 20px}
+ .controls{padding:0 0 19px;border:0}
+ .output{padding:20px 0 0;border-top:2px solid var(--ink)}
+ .section-head{margin-bottom:10px}
+ h2{font-size:18px}
+ .presets{margin-bottom:13px}.presets button{min-height:54px}
+ .pair{margin-top:8px}
+ .block{margin-top:16px;padding-top:13px}
+ .field input{height:45px}
+ #headline{font-size:clamp(33px,10.8vw,46px)}
+ #headline.large{font-size:clamp(25px,7.7vw,36px)}
+ .split dd{font-size:16px}.split dd.large{font-size:13px}
+ th,td{font-size:13px;padding:7px 2px}
+ .article span{font-size:15px}
+}
+@media(max-width:400px){
+ .hero svg{width:48px}
+ .field input.long{font-size:15px}
+ .err{font-size:11px}
+ #details tbody th,#details tfoot th{font-size:12px}
+ td.wide,#compare td.wide{font-size:11px}
+ .split>div+div{padding-left:8px}
+}
+@media(max-width:344px){
+ .page{width:calc(100% - 26px)}.hero svg{display:none}
+ .presets b{font-size:13px}.presets button{font-size:11px}
+ .field input.long{font-size:14px}.pair .field{padding-inline:6px}
+ .split dd.large{font-size:12px}
+}
+@media print{.page{padding:0;width:100%}.reset{display:none}table,.article{break-inside:avoid}}
+.splash{font-size:13px;margin-top:10px;border-left:3px solid var(--ink);padding-left:8px;color:var(--ink)}
+.calculator{display:block;padding:0}
+.calculator .section-head{margin-top:0}
+.zone{border-bottom:1px solid var(--ink)}
+.zone-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.zone-head h2{display:flex;gap:8px;align-items:baseline}
+.tag{background:var(--wash);color:var(--ink);font:700 11px/1.2 Arial,sans-serif;border-radius:3px;padding:5px 7px;flex:none}
+.layout{display:grid;grid-template-columns:46% minmax(0,1fr);padding:20px 0 23px}
+.controls,.output{min-width:0}
+input,select{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+.field{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--muted);border-radius:4px;padding:0 10px;margin-top:5px}
+select{width:100%;height:46px;margin-top:5px;border:1px solid var(--muted);background:#fff;border-radius:4px;padding:0 9px;font-size:14px}
+.one{margin-top:12px}
+.one:first-child{margin-top:0}
+.pad{margin-top:9px}
+.group.expense{grid-template-columns:repeat(3,minmax(0,1fr))}
+.group.expense span{font-size:12px;padding-inline:2px}
+.headnum{font-size:clamp(33px,5vw,49px);line-height:1.2;font-weight:800;color:var(--blue);letter-spacing:-.055em;white-space:nowrap}
+.headnum.large{font-size:clamp(26px,3.9vw,36px)}
+.headnum .unit{font-size:.52em;margin-left:4px}
+.output .tag{font-size:12px}
+.sheet{margin-top:14px}
+.sheet th,.sheet td{padding-inline:5px}
+.sheet tr>:first-child{width:62%}
+.sheet td{white-space:nowrap;text-align:right}
+.sheet td span{white-space:nowrap}
+.note strong,.warn{color:var(--ink)}
+.advisory{padding:0;margin:8px 0 0;list-style:none}
+.advisory li{margin:5px 0;font-size:12px;color:var(--ink)}
+.advisory li:before{content:"";display:inline-block;vertical-align:middle;margin-right:6px;width:3px;height:11px;background:var(--blue)}
+#splitText{margin-top:6px;color:var(--muted);font-size:13px}
+#reverseLine{border-top:1px solid var(--line);margin-top:13px;padding-top:11px}
+#noScript{font-weight:700;padding:8px 0}
+.articleNav .article:last-child{border-color:var(--ink)}
+details{padding-top:3px}
+@media(max-width:760px){
+ .calculator{padding:0}
+ .layout{display:block;padding:14px 0 17px}
+ .controls{padding:0 0 13px}
+ .output{border-top:1px solid var(--line);padding:15px 0 0}
+ .zone-head{padding-block:13px}
+ .headnum{font-size:clamp(33px,10.7vw,46px)}
+ .headnum.large{font-size:clamp(25px,7.7vw,36px)}
+ .sheet th,.sheet td{padding-inline:3px}
+ .sheet tr>:first-child{width:59%}
+ .hero>div{max-width:100%}.hero svg{display:none}
+}
+@media(max-width:400px){
+ .pair .field{padding-inline:7px}
+ .field input.long{font-size:15px}
+ .sheet th,.sheet td{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+  <div class="mast">
+    <div class="brand"><svg class="mark" viewBox="0 0 24 22" aria-hidden="true"><path d="M0 0h6v22H0zM9 0h6v22H9zM17 1l5-1 2 21-5 1z" fill="currentColor"/></svg>인포아카이브</div>
+    <span class="serial" lang="en">Calculator N° 03</span>
+  </div>
+  <div class="hero">
+    <div>
+      <h1><em>3.3%</em> 프리랜서 · N잡러<br>원천징수 &amp; 5월 종합소득세 계산기</h1>
+      <p class="subtitle">계약금의 실수령액부터 5월에 돌려받거나 더 낼 금액까지 비교합니다.</p>
+      <p class="splash" id="modelStatus"><strong>신고 전 확인.</strong> 2025년 귀속 고시 경비율을 참고한 계산기입니다. 실제 적용할 업종코드와 경비율은 홈택스에서 확인하세요.</p>
+    </div>
+    <svg viewBox="0 0 106 80" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+      <path d="M13 14h63v49l-7-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5V14z"/><path d="M23 25h21M23 35h42M23 44h23"/>
+      <circle cx="74" cy="53" r="23" fill="var(--blue)" stroke="var(--blue)"/><path d="m65 61 18-16m-15-1h.1m12 18h.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+<noscript><p id="noScript">계산 결과를 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
+<section class="calculator" aria-labelledby="contractTitle">
+  <div class="zone-head">
+    <h2 id="contractTitle"><span class="tag" lang="en">A</span> 계약금액과 실수령</h2>
+    <button id="reset" type="button" class="reset"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>초기화</button>
+  </div>
+  <div class="layout">
+    <div class="controls">
+      <div class="one">
+        <label for="contract">계약금액(세전)</label>
+        <div class="field"><input id="contract" type="text" inputmode="numeric" autocomplete="off" value="1,000,000" aria-describedby="contractNote vatNote"><span>원</span></div>
+        <p id="contractNote" class="err"></p>
+        <p id="vatNote" class="note">3.3% 적용 계약만 계산합니다. 2027년 이후 지급분은 계약에 적용되는 원천징수율부터 확인하세요. 면세 요건을 갖춘 940*** 인적용역은 계약금액에 부가가치세가 붙지 않습니다.</p>
+      </div>
+      <div class="one" id="reverseLine">
+        <label for="goal">실수령 얼마를 받으려면?</label>
+        <div class="field"><input id="goal" type="text" inputmode="numeric" autocomplete="off" value="1,000,000" aria-describedby="goalNote"><span>원</span></div>
+        <p id="goalNote" class="err"></p>
+      </div>
+    </div>
+    <div class="output">
+      <h3>예상 실수령액</h3>
+      <div class="headnum" id="contractNet" aria-live="polite" aria-atomic="true"></div>
+      <table class="sheet"><caption class="sr">계약 건별 공제와 목표 실수령 역산</caption><tbody>
+        <tr><th scope="row">소득세 (3%)</th><td id="contractTax"></td></tr>
+        <tr><th scope="row">개인지방소득세 (0.3%)</th><td id="contractLocal"></td></tr>
+        <tr><th scope="row">공제 합계</th><td id="contractPaid"></td></tr>
+        <tr><th scope="row">필요 최소 계약금액</th><td id="goalContract"></td></tr>
+        <tr><th scope="row">그때의 실제 실수령</th><td id="goalNet"></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+<section class="calculator" aria-labelledby="taxTitle">
+  <div class="zone-head"><h2 id="taxTitle"><span class="tag" lang="en">B</span> 5월 종합소득세</h2><span class="tag">2026년 귀속</span></div>
+  <div class="layout">
+    <div class="controls">
+      <div class="presets" role="group" aria-label="연간 소득 빠른 선택">
+        <button type="button" data-preset="student" aria-pressed="false"><b>대학생·알바</b>600만 원</button>
+        <button type="button" data-preset="worker" aria-pressed="false"><b>N잡 직장인</b>1,200만 원 + 급여</button>
+        <button type="button" data-preset="ledger" aria-pressed="false"><b>전업 프리랜서</b>4,800만 원</button>
+      </div>
+      <div class="one"><label for="income">연간 프리랜서 수입(세전)</label><div class="field"><input id="income" type="text" inputmode="numeric" autocomplete="off" value="12,000,000" aria-describedby="incomeNote incomeWarnings"><span>원</span></div><p id="incomeNote" class="err"></p><ul class="advisory" id="incomeWarnings"></ul></div>
+      <div class="one"><label for="wages">근로소득 총급여(선택)</label><div class="field"><input id="wages" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="wagesNote wagesWarn"><span>원</span></div><p id="wagesNote" class="err"></p><p id="wagesWarn" class="warn"></p></div>
+      <div class="one"><label for="dependents">부양가족 수</label><div class="field"><input id="dependents" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="dependentsNote dependentsWarn"><span>명</span></div><p id="dependentsNote" class="err"></p><p class="note">본인·배우자를 제외한 기본공제 대상자만 입력하세요.</p><p id="dependentsWarn" class="warn"></p></div>
+      <fieldset class="block">
+        <legend>경비 인정 방식</legend>
+        <div class="group expense">
+          <label><input class="sr" type="radio" name="expenseMode" value="simple" checked><span>단순경비율</span></label>
+          <label><input class="sr" type="radio" name="expenseMode" value="standard"><span>기준경비율</span></label>
+          <label><input class="sr" type="radio" name="expenseMode" value="direct"><span>직접 경비<br>(장부)</span></label>
+        </div>
+      </fieldset>
+      <div class="one" id="industryBlock">
+        <label for="industry">인적용역 업종</label>
+        <select id="industry" aria-describedby="industryHelp">
+          <option value="940100">940100 · 작가·번역</option>
+          <option value="940909" selected>940909 · 컴퓨터프로그래머</option>
+          <option value="940306">940306 · 1인미디어콘텐츠창작자</option>
+          <option value="940926">940926 · 소프트웨어프리랜서</option>
+          <option value="940916">940916 · 행사도우미</option>
+          <option value="940920">940920 · 학습지 방문강사</option>
+          <option value="940913">940913 · 대리운전기사</option>
+          <option value="940905">940905 · 유흥접객원·댄서</option>
+        </select>
+        <p class="note" id="industryHelp"></p>
+      </div>
+      <div class="one" id="majorBlock" hidden><label for="major">주요경비(임차료 등 적격증빙 보유)</label><div class="field"><input id="major" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="majorNote"><span>원</span></div><p id="majorNote" class="err"></p></div>
+      <div class="one" id="directBlock" hidden><label for="direct">직접 경비(장부)</label><div class="field"><input id="direct" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="directNote"><span>원</span></div><p id="directNote" class="err"></p></div>
+    </div>
+    <div class="output">
+      <p id="annualInvalid" hidden role="alert">입력란의 안내를 확인해 주세요.</p>
+      <div id="annualResult">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="section-head"><h3 id="headlineTitle">5월에 돌려받을 돈</h3><b class="tag" id="settlementType"></b></div>
+          <div class="headnum" id="settlement"></div>
+          <p id="splitText"></p>
+        </div>
+        <p id="deadline" class="warn"></p>
+        <div class="row"><span>실효세율</span><b id="effective"></b></div>
+        <p id="gap" class="note"></p>
+        <table class="sheet"><caption class="sr">5월 종합소득세 계산 내역</caption><thead><tr><th scope="col">계산 항목</th><th scope="col">금액 · 요율</th></tr></thead><tbody id="annualRows"></tbody></table>
+        <table class="sheet"><caption class="sr">기납부세액과 정산액</caption><thead><tr><th scope="col">기납부세액 · 정산</th><th scope="col">금액</th></tr></thead><tbody id="paidRows"></tbody></table>
+        <p class="note">원천징수는 연 수입에 3.3%를 한 번 적용한 추정으로, 지급 건별 실제 원천징수 합계와 다를 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<details>
+  <summary>계산 기준과 가정</summary>
+  <p id="assumptions"></p>
+  <p><b>계약금과 역산</b>　소득세는 계약금의 3%를 원 미만 절사하고, 개인지방소득세는 그 세액의 10%에서 10원 미만을 버립니다. 역산은 절사로 생기는 차이를 반영해 목표에 처음 도달하는 세전 계약금액을 찾습니다.</p>
+  <p><b>사업·근로소득</b>　수입에서 필요경비를 빼고 0원 이상으로 두며, 근로소득금액은 총급여에서 근로소득공제(소득세법 제47조, 최대 2,000만 원)를 뺍니다. 기준경비율 방식은 적격 증빙이 있는 주요경비와 수입×기준경비율만 합산하는 단순 모델입니다. 주요경비는 영수증 등 증빙을 확인해야 하며, 비교소득금액에 따른 상한은 반영하지 않습니다.</p>
+  <p><b>세금</b>　기본공제(소득세법 제50조)는 본인과 부양가족 1인당 150만 원입니다. 공제 후 기본세율 6~45%(소득세법 제55조)를 적용합니다. 근로소득이 없을 때에만 표준세액공제 7만 원을 적용합니다. 신고분 지방소득세는 이 모델에서 국세 결정세액의 10%로 단순화하고 10원 미만을 버립니다.</p>
+  <p><b>기납부세액</b>　프리랜서 원천징수분은 연간 수입에 3.3% 규칙을 한 번 적용한 근사값입니다. 실제 지급 건마다 원천징수한 금액의 합계와 다를 수 있습니다. 근로소득 기납부세액은 근로소득만 있을 때의 결정세액과 지방소득세를 합친 근사값입니다.</p>
+  <p><b>미반영</b>　국민연금·노란우산·연금계좌·기부금·월세 등 다른 소득공제·세액공제, 근로소득세액공제, 중간예납, 성실신고, 가산세, 건강보험 지역가입자 보험료. 실제 신고 방식 및 공제 자격은 따로 확인하세요.</p>
+</details>
+<nav class="articleNav" aria-label="인포아카이브 더 보기">
+  <a class="article" href="https://idea08744.tistory.com/"><span><small>인포아카이브</small>생활에 필요한 정보, 한곳에서 보기</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 12h17M12 4l8 8-8 8"/></svg></a>
+  <a class="article" href="https://lwj0960-lab.github.io/infoarchive-tools/"><span><small>계산기 1호</small>2027 최저임금·주휴수당·실수령액 계산기</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 12h17M12 4l8 8-8 8"/></svg></a>
+  <a class="article" href="https://lwj0960-lab.github.io/infoarchive-tools/year-end-tax-2026/"><span><small>계산기 2호</small>2026 귀속 연말정산 · 맞벌이 공제 배분 계산기</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 12h17M12 4l8 8-8 8"/></svg></a>
+</nav>
+<footer>단순경비율·기본공제 1인 기준 추정치이며 실제 업종코드·기장·타 소득 합산에 따라 다를 수 있음</footer>
+</main>
+<script>
+'use strict';
+// 경비율은 천분율 정수, 국세·정산은 1/10,000원 정수로 계산한다.
+const MAX=99_999_999_999, MAX_CONTRACT=Math.ceil(MAX*1000/967), SCALE=10000;
+const rates=Object.freeze({
+  '940100':[587,422,72],'940909':[641,497,174],'940306':[641,497,121],
+  '940926':[644,502,209],'940916':[698,577,155],'940920':[750,650,315],
+  '940913':[737,632,322],'940905':[617,464,235]
+});
+const settings=Object.freeze({
+  student:{income:6000000,wages:0,dependents:0,industry:'940916',mode:'simple',major:0,direct:0},
+  worker:{income:12000000,wages:40000000,dependents:0,industry:'940909',mode:'simple',major:0,direct:0},
+  ledger:{income:48000000,wages:0,dependents:0,industry:'940909',mode:'direct',major:0,direct:14400000}
+});
+const initial=Object.freeze({...settings.worker,wages:0,contract:1000000,goal:1000000});
+const taxBrackets=[[14000000,6,0],[50000000,15,1260000],[88000000,24,5760000],[150000000,35,15440000],[300000000,38,19940000],[500000000,40,25940000],[1000000000,42,35940000],[Infinity,45,65940000]];
+function withhold(gross){
+  const tax=Math.floor(gross*3/100), local=Math.floor(tax/100)*10;
+  const paid=tax+local;
+  return {gross,tax,local,paid,net:gross-paid};
+}
+function inverse(goal){
+  // net(g)=0.967g + e, 0<=e<11. 지방세의 계단 때문에 net(g)는 단조가 아니다.
+  // 첫 후보 이전은 n< T; 끝 후보에서는 n>=T. 따라서 작은 범위의 순차 탐색이 전역 최솟값이다.
+  const lo=Math.max(0,Math.ceil((goal-11)*1000/967));
+  const hi=Math.ceil(goal*1000/967);
+  for(let g=lo;g<=hi;g++){
+    const row=withhold(g);
+    if(row.net>=goal) return row;
+  }
+  throw new RangeError('역산 범위를 벗어났습니다.');
+}
+function wageDeductionCents(g){
+  if(g<=5000000) return g*70;
+  if(g<=15000000) return 350000000+(g-5000000)*40;
+  if(g<=45000000) return 750000000+(g-15000000)*15;
+  if(g<=100000000) return 1200000000+(g-45000000)*5;
+  return Math.min(2000000000,1475000000+(g-100000000)*2);
+}
+function liability(taxableCents,credit){
+  const [,rate,offset]=taxBrackets.find(([top])=>taxableCents<=top*100);
+  const calculated=taxableCents*rate-offset*SCALE;
+  const national=Math.max(0,calculated-credit*SCALE);
+  const local=Math.floor(national/(100*SCALE))*10;
+  return {rate,offset,tax:calculated/SCALE,national:national/SCALE,local,total:(national+local*SCALE)/SCALE,totalUnits:national+local*SCALE};
+}
+function annual(x){
+  const {income,wages,dependents,industry,mode,major,direct}=x;
+  const [basic,extra,standard]=rates[industry];
+  const expenses=mode==='simple'
+    ? Math.floor((Math.min(income,40000000)*basic+Math.max(0,income-40000000)*extra)/1000)
+    : mode==='standard' ? Math.floor((major*1000+income*standard)/1000) : direct;
+  const business=Math.max(0,income-expenses);
+  const wageDeduction=wageDeductionCents(wages);
+  const earned=wages*100-wageDeduction;
+  const comprehensive=business*100+earned;
+  const deductions=1500000*(1+dependents);
+  const base=Math.max(0,comprehensive-deductions*100);
+  const credit=wages===0?70000:0;
+  const due=liability(base,credit);
+  const wageDue=wages===0?{total:0,totalUnits:0}:liability(Math.max(0,earned-deductions*100),0);
+  const freelance=withhold(income);
+  const paidUnits=freelance.paid*SCALE+wageDue.totalUnits, paid=paidUnits/SCALE;
+  const settle=(paidUnits-due.totalUnits)/SCALE;
+  const denominator=income+wages;
+  const effective=denominator>0?(due.total/denominator)*100:null;
+  return {expenses,business,wageDeduction:wageDeduction/100,earned:earned/100,comprehensive:comprehensive/100,deductions,base:base/100,credit,...due,freelance,wageDue:wageDue.total,paid,settle,effective,gap:effective===null?null:effective-3.3};
+}
+
+const $=id=>document.getElementById(id);
+const put=(id,text)=>{$(id).textContent=text};
+const formatter=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0});
+const formatted=n=>formatter.format(n);
+const won=n=>formatted(n)+'원';
+const rateText=n=>(n/10).toFixed(1)+'%';
+const inputs=['contract','goal','income','wages','dependents','major','direct'];
+const buttons=[...document.querySelectorAll('[data-preset]')];
+const expenseRadios=[...document.querySelectorAll('[name=expenseMode]')];
+const moneyRows=[
+  ['필요경비','expenses'],['사업소득금액','business'],['근로소득공제','wageDeduction'],
+  ['근로소득금액','earned'],['종합소득금액','comprehensive'],['기본공제','deductions'],
+  ['과세표준','base'],['적용 세율','rate','rate'],['산출세액','tax'],
+  ['세액공제','credit'],['결정세액(국세)','national'],['개인지방소득세','local'],['총 부담','total','focus']
+];
+put('assumptions','2026년 귀속(2027년 5월 신고) 비교용 추정입니다. 경비율은 2025년 귀속 국세청 고시 제2026-14호의 업종코드별 공시값을 참고했습니다. 화면 업종명은 설명용입니다. 실제 업종코드를 확인하세요. 2026년 귀속 확정 경비율은 반영하지 않았습니다. 단순경비율 입력에서는 4천만 원 이하분과 초과분에 서로 다른 비율을 적용합니다.');
+function headline(id,n){
+  const el=$(id);
+  el.classList.toggle('large',n>=100000000);
+  el.textContent=n===null?'—':formatted(n);
+  if(n!==null){
+    const unit=document.createElement('span');unit.className='unit';unit.textContent='원';el.appendChild(unit);
+  }
+}
+function warningList(id,messages){
+  const block=$(id);
+  block.textContent='';
+  for(const message of messages){
+    const node=document.createElement('li');node.textContent=message;block.appendChild(node);
+  }
+}
+function row(tbody,label,value,style=''){
+  const tr=document.createElement('tr');tr.className=style;
+  const th=document.createElement('th');th.scope='row';th.textContent=label;
+  const td=document.createElement('td');td.textContent=value;
+  tr.append(th,td);tbody.appendChild(tr);
+}
+function updateContract(values,valid){
+  const a=valid.contract?withhold(values.contract):null, b=valid.goal?inverse(values.goal):null;
+  headline('contractNet',a?.net??null);
+  put('contractTax',a?won(a.tax):'—');put('contractLocal',a?won(a.local):'—');put('contractPaid',a?won(a.paid):'—');
+  put('goalContract',b?won(b.gross):'—');put('goalNet',b?won(b.net):'—');
+}
+function updateAnnual(x,r){
+  // 표시된 기납부·총부담을 원 단위로 계산해, 화면의 등식도 항상 일치시킨다.
+  const displaySettlement=Math.round(r.paid)-Math.round(r.total);
+  const category=displaySettlement>0?'환급':displaySettlement<0?'추가납부':'정산액 없음';
+  put('headlineTitle',displaySettlement>0?'5월에 돌려받을 돈':displaySettlement<0?'5월에 더 낼 돈':'5월 예상 정산액');
+  put('settlementType',category);headline('settlement',Math.abs(displaySettlement));
+  put('splitText','기납부세액 '+won(r.paid)+' − 총 부담 '+won(r.total)+' = '+(displaySettlement<0?'−':'')+won(Math.abs(displaySettlement))+(displaySettlement===0?'':' · '+category));
+  put('effective',r.effective===null?'—':r.effective.toFixed(1)+'%');
+  const shownGap=r.gap===null?null:Math.abs(r.gap).toFixed(1);
+  put('gap',shownGap===null?'':'3.3%와 실제 부담률의 차이: '+shownGap+'%p'+(shownGap==='0.0'?'':r.gap>0?' 높음':' 낮음')+' (프리랜서 수입과 근로 총급여 합계 기준)');
+  put('deadline',displaySettlement<0?'추가납부는 일반 신고·납부기한인 5월 31일까지(예외 별도 확인).':displaySettlement>0?'신고해야 환급됩니다.':'');
+  const a=$('annualRows'),b=$('paidRows');
+  a.textContent='';b.textContent='';
+  for(const [label,key,mode] of moneyRows) row(a,label,mode==='rate'?r[key]+'%':won(r[key]),mode==='focus'?'focus':'');
+  row(b,'3.3% 원천징수',won(r.freelance.paid));
+  row(b,'근로소득분(근사)',won(r.wageDue));
+  row(b,'기납부세액 합계',won(r.paid));
+  row(b,category,won(Math.abs(displaySettlement)),'focus');
+}
+function render(){
+  const values={},valid={};
+  for(const key of inputs){
+    const el=$(key),raw=el.value.replaceAll(',','');
+    const limit=key==='dependents'?999:key==='contract'?MAX_CONTRACT:MAX;
+    valid[key]=/^\d*$/.test(raw)&&Number(raw)<=limit;
+    el.setAttribute('aria-invalid',String(!valid[key]));
+    el.classList.toggle('long',raw.length>7);
+    put(key+'Note',valid[key]?'':key==='dependents'?'0~999명 범위의 정수로 입력하세요.':'0~'+won(limit)+' 범위의 정수로 입력하세요.');
+    values[key]=valid[key]?Number(raw):0;
+  }
+  updateContract(values,valid);
+  const mode=expenseRadios.find(e=>e.checked).value;
+  const industry=$('industry').value;
+  const x={...values,mode,industry};
+  $('industryBlock').hidden=mode==='direct';
+  $('majorBlock').hidden=mode!=='standard';
+  $('directBlock').hidden=mode!=='direct';
+  const [basic,extra,standard]=rates[industry];
+  put('industryHelp',mode==='simple'?'4천만 원 이하 '+rateText(basic)+' · 초과분 '+rateText(extra):mode==='standard'?'기준경비율 '+rateText(standard)+' 및 주요경비 적용':'');
+  const warns=[];
+  if(mode==='simple')warns.push('단순경비율: 직전연도 인적용역 수입이 3,600만 원 이상이면 적용 대상이 아닐 수 있습니다. 신규사업자는 직전연도 기준이 없으며 해당 연도 수입 7,500만 원 미만 등 다른 요건을 확인하세요.');
+  warns.push('직전연도 인적용역 수입이 7,500만 원 이상이면 원칙적으로 복식부기 의무에 해당합니다(예외 별도).');
+  if(mode!=='direct'&&industry==='940905')warns.push('별도 요건에 해당하는 봉사료는 원천징수율이 다를 수 있습니다.');
+  warningList('incomeWarnings',warns);
+  put('wagesWarn',valid.wages&&values.wages>0?'프리랜서 사업소득이 있으면 근로소득과 합산해 5월에 신고하는 것이 원칙입니다.':'');
+  put('dependentsWarn',values.dependents?'연말정산에서 이미 공제받았다면 중복 공제가 될 수 있습니다.':'');
+  const invalid=['income','wages','dependents',...(mode==='standard'?['major']:mode==='direct'?['direct']:[])].some(k=>!valid[k]);
+  for(const button of buttons){
+    const preset=settings[button.dataset.preset];
+    button.setAttribute('aria-pressed',String(!invalid&&Object.keys(preset).every(k=>k==='major'&&mode!=='standard'||k==='direct'&&mode!=='direct'||k==='industry'&&mode==='direct'||preset[k]===x[k])));
+  }
+  $('annualInvalid').hidden=!invalid;
+  $('annualResult').hidden=invalid;
+  if(!invalid) updateAnnual(x,annual(x));
+}
+function formatInput({target:el}){
+  const raw=el.value.normalize('NFKC');
+  if(!/^[\d,\s]*$/.test(raw)) {render();return}
+  const digits=raw.replace(/\D/g,'');
+  const value=digits.replace(/^0+(?=\d)/,'');
+  let n=Math.max(0,raw.slice(0,el.selectionStart).replace(/\D/g,'').length-(digits.length-value.length));
+  el.value=value.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  let i=0;
+  while(n>0&&i<el.value.length){if(el.value[i]!==',')n--;i++}
+  el.setSelectionRange(i,i);
+  render();
+}
+function setFields(values){
+  for(const id of inputs){if(Object.hasOwn(values,id))$(id).value=formatted(values[id])}
+  $('industry').value=values.industry;
+  for(const el of expenseRadios) el.checked=el.value===values.mode;
+  render();
+}
+for(const input of inputs)$(input).addEventListener('input',formatInput);
+for(const input of expenseRadios)input.addEventListener('change',render);
+for(const button of buttons)button.addEventListener('click',()=>setFields(settings[button.dataset.preset]));
+$('industry').addEventListener('change',render);
+$('reset').addEventListener('click',()=>setFields(initial));
+render();
+</script>
+</body>
+</html>
