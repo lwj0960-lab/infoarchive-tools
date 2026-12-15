@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>360px 확인 · 계산기 5호</title>
+<style>body{margin:0;background:#fff;font:12px/1.4 Arial,sans-serif}#bar{padding:4px 6px;background:#191b1f;color:#fff}#f{display:block;width:360px;height:945px;border:0}</style></head>
+<body><div id="bar">측정 중…</div>
+<iframe id="f" src="./annual-leave/"></iframe>
+<script>
+const f=document.getElementById('f');
+f.addEventListener('load',()=>{
+  const d=f.contentDocument, w=f.contentWindow, de=d.documentElement;
+  const els=[...d.querySelectorAll('body *')];
+  const over=els.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>360.6;});
+  document.getElementById('bar').textContent =
+    'inner='+w.innerWidth+' scrollW='+de.scrollWidth+' clientW='+de.clientWidth+' over360='+over.length+' over='+over.slice(0,3).map(e=>e.tagName+'.'+e.className).join(',');
+});
+</script></body></html>
