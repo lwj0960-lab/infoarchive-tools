@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="2027년 최저시급 10,700원을 기준으로 주휴수당 포함·미포함 월급과 4대보험·3.3% 원천징수 후 예상 실수령액을 비교하세요.">
+<link rel="icon" href="data:,">
+
+<title>2027 최저임금·주휴수당·실수령액 계산기 | 인포아카이브</title>
+<style>
+:root{--paper:#fafaf8;--ink:#191b1f;--muted:#555960;--line:#d6d6d2;--blue:#174fdf;--wash:#eeefec;--edge:#929590}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,p,dl,dd,fieldset,legend{margin:0;padding:0;border:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+button,label[for],summary{cursor:pointer}
+button,a,summary,label,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;background:transparent}
+:focus-visible,input[type=radio]:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.page{width:min(860px,100% - 56px);margin:auto;padding:25px 0 38px}
+.mast,.row,.total,.section-head,.article,.rule,.setting-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{border-bottom:3px solid var(--ink);padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;letter-spacing:-.065em}
+.mark{width:24px;height:22px;color:var(--blue)}
+.serial{font:700 11px/1.25 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:26px 0 28px;border-bottom:1px solid var(--ink)}
+.hero svg{flex:none;width:104px;color:var(--ink)}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.36;letter-spacing:-.063em;font-weight:900}
+h1 span{white-space:nowrap}h1 i{font-style:normal}
+h1 em{font:inherit;color:var(--blue)}
+.subtitle{font-size:14px;color:var(--muted);margin-top:8px}
+.calculator{display:grid;grid-template-columns:46% 1fr;gap:0;padding:27px 0 32px}
+.controls{min-width:0;padding-right:29px;border-right:1px solid var(--line)}
+.output{min-width:0;padding-left:29px}
+h2{font-size:19px;letter-spacing:-.045em;line-height:1.4;font-weight:800}
+.section-head{margin:0 0 14px;min-height:29px}
+.reset{display:flex;align-items:center;gap:5px;min-height:44px;margin:-8px 0;padding:0 1px;font-size:13px;color:var(--muted)}
+.reset:hover{text-decoration:underline}
+.presets,.group{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative}
+.presets{gap:7px;margin-bottom:22px}
+.presets button{min-height:60px;border:1px solid var(--line);border-radius:5px;font-size:13px;line-height:1.5;padding:6px 1px}
+.presets b{display:block;letter-spacing:-.035em;font-size:15px}
+.presets button:hover,.presets button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.presets button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue)}
+label,legend{font-size:14px;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pair>div,fieldset{min-width:0}
+.field{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 13px;margin-top:6px}
+.field:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+.field input{width:100%;height:48px;background:transparent;outline:0;padding:0;border:0;text-align:right;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.field span{font-size:14px;color:var(--muted)}
+#warning,#error{padding:5px 9px;font-size:13px;line-height:1.55;background:var(--ink);color:white;margin-top:7px;width:fit-content;border-radius:3px}
+.workweek{margin:12px 0 18px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:13px}
+.workweek strong{color:var(--ink);font-size:16px}
+.group{gap:3px;background:var(--wash);padding:3px;margin:7px 0 0;border-radius:5px}
+.group label{position:relative;min-width:0}
+.group span{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;font-size:14px;color:var(--muted);border-radius:3px;line-height:1.4;text-align:center;padding:3px 0}
+.group input:checked+span{background:var(--ink);color:#fff}
+.group input:disabled+span{cursor:not-allowed}
+.group input:disabled:checked+span{background:#555960}
+#mode span{min-height:56px}
+#mode small{font-size:12px;font-weight:400}
+.note{font-size:13px;line-height:1.6;color:var(--muted);margin-top:7px}
+.note strong{color:var(--ink)}
+#holidayPrompt{margin-bottom:18px}
+#over{margin:-9px 0 14px}
+#net{display:block;color:var(--blue);font-weight:800;font-size:clamp(33px,5.3vw,49px);letter-spacing:-.05em;line-height:1.22;overflow-wrap:anywhere}
+#net .currency{font-size:.52em;font-weight:700;margin-left:.14em}
+#context{font-size:12px;color:var(--muted);text-align:right}
+.bar{height:8px;background:var(--line);margin:17px 0 8px;display:flex}
+#netBar{height:100%;background:var(--blue)}
+.barKey{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.barKey span:before{content:"";display:inline-block;margin-right:5px;vertical-align:1px;height:7px;width:7px;background:var(--edge)}
+.barKey span:first-child:before{background:var(--blue)}
+.ledger{margin:19px 0 14px;border-top:1px solid var(--line)}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row small{font-size:13px;color:var(--muted);font-weight:400}
+.row dd,.total b{font-size:18px;font-weight:700;letter-spacing:-.028em;text-align:right}
+.row dt{flex:none}
+.row.minor{color:var(--muted);padding:2px 0;border:0;font-size:13px}
+.minor dd{font-size:14px;font-weight:400}
+.minor dt:before{content:"";display:inline-block;width:7px;height:7px;border:solid var(--edge);border-width:0 0 1px 1px;margin:0 7px 2px 2px}
+.row.week{border:0;padding-bottom:4px}
+.row.month{margin-top:11px;border-top:1px solid var(--line)}
+.month dt{display:flex;flex-wrap:wrap;gap:1px 7px;align-items:baseline;flex:1}
+.total{font-size:15px;padding:7px 0}
+#breakdown{border-top:1px solid var(--ink);padding:22px 0 28px}
+#breakdown .section-head{margin-bottom:10px}
+#deductionTitle{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{font-size:13px;font-weight:400;color:var(--muted)}
+tbody th{font-weight:500}
+td:nth-child(2){color:var(--muted);font-size:13px}
+td:last-child{font-weight:700}
+.subtotal>*{font-weight:700;font-size:14px}
+tfoot>* >*{border:0;font-size:16px;font-weight:700}
+.compare{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--ink)}
+.compare>section{padding:21px 0 23px;min-width:0}
+.compare>section:first-child{padding-right:29px}
+.compare>section:last-child{padding-left:29px;border-left:1px solid var(--line)}
+.compare h2{font-size:17px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.duo dt{color:var(--muted);font-size:13px}
+.duo dd{font-weight:700;font-size:clamp(15px,2.2vw,18px);letter-spacing:-.03em}
+.compare .total{padding:10px 0 0;border-top:1px solid var(--line);margin-top:12px;font-size:14px}
+.compare .total b{color:var(--blue);font-size:19px}
+.compare .total span{flex:none}
+details{border-bottom:1px solid var(--line)}
+summary{padding:17px 0;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";float:right}
+details[open] summary:after{content:"－"}
+details p{margin:0 0 15px;font-size:14px;color:var(--muted)}
+details b{color:var(--ink)}
+.article{color:inherit;text-decoration:none;padding:23px 0;border-bottom:2px solid var(--ink)}
+.article span{font-size:16px;font-weight:700}
+.article small{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:400}
+.article svg{flex:none;width:23px}
+.article:hover,.article:focus-visible{color:var(--blue)}
+footer{font-size:12px;line-height:1.75;color:var(--muted);padding-top:15px}
+@media(max-width:760px){
+ .page{width:min(100% - 36px,540px);padding-top:16px}
+ .mast{padding-bottom:9px;border-bottom-width:2px}
+ .brand{font-size:17px}.serial{font-size:10px}.mark{width:21px}
+ .hero{padding:18px 0 17px}.hero svg{position:absolute;right:0;top:18px;width:62px}
+ h1{font-size:clamp(24px,6.8vw,30px)}h1 span{display:block}h1 i{display:none}
+ .subtitle{display:none}
+ .calculator,.compare{display:block}
+ .calculator{padding:19px 0 16px}
+ .controls{padding:0 0 18px;border:0}
+ .output{padding:20px 0 0;border-top:2px solid var(--ink)}
+ .output .section-head{margin-bottom:7px}
+ .section-head{margin-bottom:11px}
+ h2{font-size:18px}
+ .presets{margin-bottom:13px;gap:6px}.presets button{min-height:54px}
+ .presets b{font-size:14px}
+ .field input{height:45px;font-size:20px}
+ .pair{margin-top:9px;gap:10px}
+ .workweek{margin:8px 0 12px;padding-bottom:9px}
+ #holidayPrompt{margin-bottom:11px}
+ .note{font-size:12px}
+ #mode span{font-size:13px;min-height:50px}
+ #net{font-size:clamp(36px,11.6vw,48px)}
+ .row dd,.total b{font-size:17px}
+ .row.minor dd{font-size:14px}
+ .compare>section:first-child{padding-right:0;border-bottom:1px solid var(--line)}
+ .compare>section:last-child{padding-left:0;border-left:0}
+ .compare>section{padding:17px 0}
+ .duo dd{font-size:17px}
+ .compare .total b{font-size:18px}
+ #breakdown{padding:16px 0 22px}
+ th,td{padding:9px 3px;font-size:13px}
+ td:nth-child(2){font-size:12px}
+ #deductionTitle{font-size:12px}
+ .article span{font-size:15px}
+}
+@media(max-width:390px){.hero svg{width:48px;top:26px}}
+@media(max-width:344px){.hero svg{display:none}.page{width:calc(100% - 28px)}.serial{letter-spacing:.07em}.presets b{font-size:13px}}
+@media print{.page{padding-top:0;width:100%}body{background:white}.reset{display:none}.calculator,.compare,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+  <div class="mast">
+    <div class="brand"><svg class="mark" viewBox="0 0 24 22" aria-hidden="true"><path d="M0 0h6v22H0zM9 0h6v22H9zM17 1l5-1 2 21-5 1z" fill="currentColor"/></svg>인포아카이브</div>
+    <span class="serial" lang="en">Calculator &nbsp; N° 01</span>
+  </div>
+  <div class="hero">
+    <div>
+      <h1><em>2027</em> 최저임금·주휴수당<span><i>·</i>실수령액 계산기</span></h1>
+      <p class="subtitle">시급과 근무 일정을 입력하면 주휴수당에 따라 월급이 얼마나 달라지는지 볼 수 있어요.</p>
+    </div>
+    <svg viewBox="0 0 112 88" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M14 7h65v74l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-9 6z" fill="#fff"/>
+      <path d="M24 21h27M24 36h42M24 45h31M24 54h21M24 64h15"/>
+      <circle cx="78" cy="55" r="25" stroke="#174fdf" fill="#174fdf"/>
+      <path d="m64 45 7 20 7-20 7 20 7-20M62 53h32" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+<noscript>이 계산기를 이용하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<div class="calculator">
+  <section class="controls" aria-labelledby="workTitle">
+    <div class="section-head">
+      <h2 id="workTitle">근무 조건</h2>
+      <button id="reset" type="button" class="reset"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>초기화</button>
+    </div>
+    <div class="presets" role="group" aria-label="근무 일정 빠른 선택">
+      <button type="button" data-schedule="8,5" aria-pressed="true"><b>주 40시간</b> 풀타임</button>
+      <button type="button" data-schedule="4,5" aria-pressed="false"><b>주 20시간</b> 알바</button>
+      <button type="button" data-schedule="7,2" aria-pressed="false"><b>주 14시간</b> 초단시간</button>
+    </div>
+    <label for="wage">시급</label>
+    <div class="field"><input id="wage" inputmode="numeric" value="10,700" autocomplete="off" aria-describedby="warning error"><span>원</span></div>
+    <p id="warning" role="status" hidden>2027년 최저임금(10,700원) 미만</p>
+    <div class="pair">
+      <div><label for="hours">1일 근무시간</label><div class="field"><input id="hours" inputmode="decimal" value="8" autocomplete="off" aria-describedby="error"><span>시간</span></div></div>
+      <div><label for="days">주 근무일수</label><div class="field"><input id="days" inputmode="numeric" value="5" autocomplete="off" aria-describedby="error"><span>일</span></div></div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="workweek"><span>주 소정근로시간</span><strong id="weeklyHours"></strong></div>
+    <p class="note" id="over" hidden>주휴는 최대 8시간으로 계산합니다. 연장·야간·휴일근로 가산수당은 포함하지 않습니다.</p>
+    <fieldset id="holiday" aria-describedby="holidayPrompt">
+      <legend>주휴수당</legend>
+      <div class="group">
+        <label><input class="sr" type="radio" name="holiday" value="on" checked><span>포함</span></label>
+        <label><input class="sr" type="radio" name="holiday" value="off"><span>미포함</span></label>
+      </div>
+    </fieldset>
+    <p id="holidayPrompt" class="note" role="status"></p>
+    <fieldset id="mode">
+      <legend>공제 방식</legend>
+      <div class="group">
+        <label><input class="sr" type="radio" name="deduction" value="insurance" checked><span>4대보험<small>근로자 부담</small></span></label>
+        <label><input class="sr" type="radio" name="deduction" value="freelance"><span>3.3%<small>프리랜서</small></span></label>
+        <label><input class="sr" type="radio" name="deduction" value="none"><span>공제 없음</span></label>
+      </div>
+    </fieldset>
+    <p id="modeNote" class="note"></p>
+  </section>
+  <section class="output" aria-labelledby="netTitle">
+    <div class="section-head">
+      <h2 id="netTitle">예상 월 실수령액</h2><span id="context"></span>
+    </div>
+    <div id="net" aria-live="polite" aria-atomic="true"></div>
+    <div class="bar" aria-hidden="true"><div id="netBar"></div></div>
+    <div class="barKey"><span id="netRate"></span><span id="deductRate"></span></div>
+    <dl class="ledger">
+      <div class="row"><dt>일급</dt><dd id="daily"></dd></div>
+      <div class="row week"><dt>주급</dt><dd id="weekly"></dd></div>
+      <div class="row minor"><dt>주 소정분</dt><dd id="basePay"></dd></div>
+      <div class="row minor"><dt>주휴수당 <small id="holidayHours"></small></dt><dd id="holidayPay"></dd></div>
+      <div class="row month"><dt>월급 <small id="paidHours"></small></dt><dd id="gross"></dd></div>
+      <div class="row"><dt>연봉 <small>세전</small></dt><dd id="annual"></dd></div>
+    </dl>
+    <div class="total"><span>월 공제 합계</span><b id="deductions"></b></div>
+    <p class="note" id="equation"></p>
+  </section>
+</div>
+<section id="breakdown" aria-labelledby="detailTitle">
+  <div class="section-head"><h2 id="detailTitle">월 공제 내역</h2><span id="deductionTitle"></span></div>
+  <table id="deductTable">
+    <caption class="sr">월 공제 항목별 요율과 예상 금액</caption>
+    <thead><tr><th scope="col">항목</th><th scope="col">적용 기준</th><th scope="col">월 공제액</th></tr></thead>
+    <tbody id="insRows">
+      <tr><th scope="row">국민연금</th><td>5.0%</td><td id="pension"></td></tr>
+      <tr><th scope="row">건강보험</th><td>3.595%</td><td id="health"></td></tr>
+      <tr><th scope="row">장기요양</th><td>건강보험료의 13.90%</td><td id="care"></td></tr>
+      <tr><th scope="row">고용보험</th><td>0.9%</td><td id="employment"></td></tr>
+      <tr class="subtotal"><th scope="row">4대보험 소계</th><td id="insRate"></td><td id="insuranceTotal"></td></tr>
+    </tbody>
+    <tbody>
+      <tr><th scope="row" id="taxTitle">소득세</th><td id="incomeBasis"></td><td id="incomeTax"></td></tr>
+      <tr><th scope="row">지방소득세</th><td id="localBasis"></td><td id="localTax"></td></tr>
+    </tbody>
+    <tfoot><tr><th colspan="2" scope="row">공제 합계</th><td id="tableTotal"></td></tr></tfoot>
+  </table>
+  <p id="taxNote" class="note"></p>
+</section>
+<div class="compare">
+  <section aria-labelledby="holidayCompare">
+    <h2 id="holidayCompare">주휴수당에 따른 월 실수령액</h2>
+    <dl class="duo"><div><dt id="onLabel">주휴 포함</dt><dd id="withHoliday"></dd></div><div><dt>주휴 미포함</dt><dd id="withoutHoliday"></dd></div></dl>
+    <div class="total"><span>월 실수령 차이</span><b id="gapNet"></b></div>
+    <p class="note" id="netHint"></p>
+  </section>
+  <section aria-labelledby="thresholdCompare">
+    <h2 id="thresholdCompare">주 1시간 차이로 달라지는 월급</h2>
+    <dl class="duo"><div><dt>주 14시간</dt><dd id="gross14"></dd></div><div><dt>주 15시간</dt><dd id="gross15"></dd></div></dl>
+    <div class="total"><span>월 세전 차이</span><b id="gapThreshold"></b></div>
+    <p class="note">입력한 시급을 기준으로 주 15시간부터 주휴 3시간을 더한 예시입니다.</p>
+  </section>
+</div>
+<details>
+  <summary>계산 기준과 반올림 방법</summary>
+  <p><b>근무시간</b>　휴게시간을 뺀 1일 근무시간에 주 근무일수를 곱합니다. 매주 같은 일정으로 소정근로일을 개근한다고 가정합니다. 주휴 대상은 4주 평균 주 소정근로시간으로 판단하며, 근로기간이 4주 미만이면 그 기간을 평균합니다.</p>
+  <p><b>주휴시간</b>　주 15시간 미만이면 0시간, 그 외에는 주 소정근로시간 ÷ 40 × 8로 계산하되 최대 8시간입니다. 미포함 선택은 비교용이며 실제 지급 의무를 바꾸지 않습니다.</p>
+  <p><b>월 환산</b>　주 40시간에 주휴 8시간을 더하면 48 × 365 ÷ 12 ÷ 7 ≈ 208.57시간이므로 고시 기준 209시간을 적용합니다. 주 40시간에서 주휴를 빼면 40 × 365 ÷ 12 ÷ 7 ≈ 173.81시간을 반올림한 174시간을 이 글의 비교 기준으로 씁니다. 그 외에는 주 유급시간 × 4.345238입니다. 월 환산시간은 소수 첫째 자리까지 표시하고, 월급은 표시 전 시간에 시급을 곱해 원 단위로 반올림합니다. 연봉은 세전 월급의 12배입니다.</p>
+  <p><b>보험료 추정</b>　국민연금은 세전 월급에서 천 원 미만을 버린 뒤 5%를 적용하고 10원 미만을 버립니다. 건강보험·장기요양·고용보험은 원 단위로 반올림합니다. 단, 주 40시간에 주휴를 뺀 비교에서는 이 세 항목의 10원 미만을 각각 버립니다. 장기요양은 계산된 건강보험료를 기준으로 합니다. 174시간과 비교용 절사 방식은 이 글의 가정이지 법적 의무가 아닙니다. 가입 요건·상하한·감면은 따로 반영하지 않습니다.</p>
+  <p><b>근로소득세 추정</b>　2026년 2월 27일 개정된 근로소득 간이세액표(3월 1일 적용, 소득세법 시행령 별표 2)에서 공제대상가족 본인 1명·원천징수 비율 100%에 해당하는 값을 사용합니다. 세전 월급을 모두 과세급여로 가정하며, 80만 원 미만은 0원입니다. 계산기에 수록한 상한인 600만 원을 초과하면 598만·600만 원 구간의 값으로 외삽한 뒤 10원 단위로 반올림하고 ‘간이세액표 범위 밖 추정’으로 표시합니다. 600만 원은 법정 표의 끝이 아닙니다. 지방소득세는 근로소득세의 10%입니다. 2027년 세액표는 별도로 반영하지 않았습니다.</p>
+  <p><b>프리랜서 원천징수</b>　세전 월급의 3%와 0.3%를 각각 원 단위로 반올림해 합산합니다. 공제 방식 선택은 비교용으로, 실제 근로자 여부를 판정하지 않습니다.</p>
+</details>
+<a class="article" href="https://idea08744.tistory.com/12">
+  <span><small>인포아카이브 본문으로 돌아가기</small>2027년 최저임금 10,700원｜주휴수당 포함·미포함 월급과 실수령액 비교</span>
+  <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17M12 4l8 8-8 8"/></svg>
+</a>
+<footer>
+  <p>보험료는 2027년 요율을 가정하고, 근로소득세는 2026년 개정 간이세액표로 추정합니다. 실제 공제액은 사업장·부양가족·비과세 수당에 따라 달라질 수 있습니다.</p>
+  <p>근거: 고용노동부고시 제2026-60호, 근로기준법 제18조·제55조 및 같은 법 시행령 제30조, 최저임금법 시행령 제5조.</p>
+</footer>
+</main>
+<script>
+'use strict';
+// 모든 금액은 원. 비율을 정수 분수로 처리해 0.5원 경계에서 부동소수점 오차를 피한다.
+const MIN_WAGE=10700, WEEKS=4345238, MAX_WAGE=999999999;
+const $=id=>document.getElementById(id);
+const formatted=new Intl.NumberFormat('ko-KR');
+const won=value=>value==null?'—':formatted.format(value)+'원';
+const text=(id,value)=>{$(id).textContent=value};
+const asHours=n=>n==null?'—':Number(n.toFixed(3))+'시간';
+function roundRatio(value,numerator,denominator) {
+  const d=BigInt(denominator);
+  return Number((BigInt(value)*BigInt(numerator)+d/2n)/d);
+}
+// 근로소득 간이세액표: 소득세법 시행령 [별표 2], 2026. 2. 27. 개정(3. 1. 적용).
+// 국가법령정보센터 별표 식별자 flSeq=169798151, 가족 본인 1명 / 표준 100%.
+// main[i]: 800,000원 + i × 10,000원. narrow[i]: 1,065,000원 + i × 10,000원.
+// 5천원 단위인 좁은 공식 구간도 보존한다. 800,000원~1,060,000원 미만은 표의 대시(0원).
+const TAX_START=800000, TAX_MAX=6000000, TAX_STEP=5000;
+const TAX_OUTSIDE='간이세액표 범위 밖 추정';
+const TAX_MAIN=Object.freeze([
+  0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0,0,0,1040,1180,1320,1460,
+  1600,1740,1880,2020,2160,2300,2440,2570,2710,2850,2990,3130,3270,3410,3550,
+  3700,3910,4120,4320,4530,4740,4940,5150,5360,5560,5770,5980,6180,6390,6600,
+  6800,7010,7210,7420,7630,7830,8040,8250,8450,8660,8920,9120,9330,9540,9740,
+  9950,10160,10360,10570,10780,10980,11190,11400,11600,11810,12020,12220,12430,12640,12840,
+  13050,13260,13460,13670,13880,14080,14290,14500,14700,14910,15110,15320,15530,15730,15940,
+  16150,16350,16560,16770,16970,17180,17390,17590,17800,18010,18210,18420,18630,18880,19200,
+  19520,19850,20170,20490,20810,21130,21450,21770,22090,22420,22740,23060,23380,23700,24020,
+  24340,24660,24990,25310,25630,25950,26270,26590,26910,27240,27560,27880,28200,28520,28840,
+  29160,29480,29810,30130,30450,30770,31090,31410,31730,32050,32380,32700,33020,33340,33660,
+  33980,34300,34630,34950,35270,35600,35940,36280,36630,36970,37310,37650,38000,38340,38830,
+  39690,40540,41400,42260,43110,43970,44820,45680,46540,47390,48250,49100,49960,50810,51670,
+  52530,53380,54240,55090,55950,56800,57660,58520,59370,60230,61080,61940,62790,63650,64510,
+  65360,66220,67070,67930,68780,69640,70500,71350,72210,73060,74350,74350,76060,76060,77770,
+  77770,79480,79480,81190,81190,82900,82900,84620,84620,86330,86330,88040,88040,89750,89750,
+  91460,91460,93170,93170,95430,95430,97880,97880,100320,100320,102770,102770,105210,105210,107660,
+  107660,110100,110100,112550,112550,114990,114990,117440,117440,119880,119880,122330,122330,124770,124770,
+  127220,127220,129660,129660,132110,132110,134550,134550,137000,137000,139440,139440,141890,141890,144330,
+  144330,146780,146780,149220,149220,151670,151670,154110,154110,156560,156560,163920,163920,166590,166590,
+  169260,169260,171930,171930,174600,174600,177270,177270,179940,179940,182610,182610,185280,185280,187950,
+  187950,190620,190620,193290,193290,195960,195960,198630,198630,201300,201300,203970,203970,206640,206640,
+  209310,209310,211980,211980,214650,214650,217320,217320,219990,219990,222660,222660,225330,225330,228000,
+  228000,230670,230670,233340,233340,236010,236010,238680,238680,241350,241350,244020,244020,246690,246690,
+  249360,249360,252030,252030,254700,254700,257370,257370,260040,260040,262840,262840,265650,265650,268450,
+  268450,271260,271260,276560,276560,279370,279370,282170,282170,284980,284980,287780,287780,290590,290590,
+  293390,293390,296200,296200,299000,299000,301810,301810,304610,304610,307420,307420,310220,310220,313030,
+  313030,315830,315830,318640,318640,321440,321440,324250,324250,327050,327050,329860,329860,332660,332660,
+  335470,335470,338270,338270,341080,341080,343880,343880,346690,346690,349490,349490,352300,352300,355100,
+  355100,357910,357910,360710,360710,363520,363520,366320,366320,369130,369130,371930,371930,374740,374740,
+  377540,377540,380350,380350,383150,383150,385960,385960,388760,388760,391570,391570,394370,394370,397180,
+  397180,399980,399980,402790,402790,405590,405590,408400,408400,411200,411200,414010,414010,416810,416810,
+  419620,419620,422420,422420,425230,425230,428030,428030,430840,430840,433640,433640,436450,436450,439250,
+  439250,442060,442060,444860,444860,447670,447670,450470,450470,470380,470380,475720,475720,478690,478690,
+  483220,483220,487760,487760,492300,492300,496830,496830,501370,501370,505900
+]);
+const TAX_NARROW=Object.freeze([
+  1110,1250,1390,1530,1670,1810,1950,2090,2230,2370,2500,2640,2780,2920,3060,
+  3200,3340,3480,3620,3810,4010,4220,4430,4630,4840,5050,5250,5460,5670,5870,
+  6080,6290,6490,6700,6910,7110,7320,7520,7730,7940,8140,8350,8560,8760
+]);
+function taxSlot(index,main=TAX_MAIN,narrow=TAX_NARROW) {
+  const floor=TAX_START+TAX_STEP*index;
+  if(index%2 && floor>=1065000 && floor<1500000) return narrow[(floor-1065000)/10000];
+  return main[Math.floor(index/2)];
+}
+function lookupSalaryTax(gross,slot=taxSlot) {
+  const index=Math.floor((gross-TAX_START)/TAX_STEP);
+  const known=slot(index);
+  if(Number.isInteger(known)) return known; // 공식 구간의 값은 선형 보간하지 않는다.
+  // 표 데이터가 실제로 누락된 경우에만, 양쪽의 가까운 유효값으로 보간한다.
+  let lower=index-1, upper=index+1;
+  const stop=(TAX_MAX-TAX_START)/TAX_STEP;
+  while(lower>=0 && !Number.isInteger(slot(lower))) lower--;
+  while(upper<=stop && !Number.isInteger(slot(upper))) upper++;
+  if(lower<0) return upper<=stop ? slot(upper) : 0;
+  if(upper>stop) return slot(lower);
+  const a=slot(lower), b=slot(upper), origin=TAX_START+TAX_STEP*lower;
+  return Math.round((a+(b-a)*(gross-origin)/(TAX_STEP*(upper-lower)))/10)*10;
+}
+function salaryTax(gross) {
+  if(gross<TAX_START) return 0;
+  if(gross<=TAX_MAX) return lookupSalaryTax(gross);
+  // 계산기에 담은 표는 600만원까지. 표의 마지막 두 실제 하한 598만·600만원으로 외삽.
+  return TAX_MAIN[520]+10*roundRatio(gross-TAX_MAX,TAX_MAIN[520]-TAX_MAIN[518],200000);
+}
+function calculate(wage,hours,days,withHoliday,mode) {
+  // 1일 근무시간은 소수 둘째 자리까지 허용. 주휴 계산은 1/500시간 단위.
+  const week100=Math.round(hours*100)*days;
+  const holiday500=withHoliday && week100>=1500 ? Math.min(4000,week100) : 0;
+  const week500=week100*5+holiday500;
+  const noHoliday40=week100===4000&&!withHoliday;
+  const monthlyUnits=week100===4000 ? (withHoliday?209:174)*500000000 : week500*WEEKS;
+  const gross=roundRatio(wage,monthlyUnits,500000000);
+  const daily=roundRatio(wage,Math.round(hours*100),100);
+  const basePay=roundRatio(wage,week100,100);
+  const holidayPay=roundRatio(wage,holiday500,500);
+  let pension=0, health=0, care=0, employment=0, incomeTax=0, localTax=0;
+  if(mode==='insurance'){
+    const premium=(base,n,d)=>noHoliday40 ? Number(BigInt(base)*BigInt(n)/BigInt(d*10))*10 : roundRatio(base,n,d);
+    pension=Math.floor(gross/1000)*50;
+    health=premium(gross,3595,100000);
+    care=premium(health,139,1000);
+    employment=premium(gross,9,1000);
+    incomeTax=salaryTax(gross);
+    localTax=incomeTax/10;
+  }else if(mode==='freelance'){
+    incomeTax=roundRatio(gross,3,100);
+    localTax=roundRatio(gross,3,1000);
+  }
+  const insuranceTotal=pension+health+care+employment;
+  const deductions=insuranceTotal+incomeTax+localTax;
+  return {weeklyHours:week100/100,holidayHours:holiday500/500,paidHours:monthlyUnits/500000000,
+    daily,basePay,holidayPay,weekly:basePay+holidayPay,gross,annual:gross*12,pension,health,care,
+    employment,insuranceTotal,incomeTax,localTax,deductions,net:gross-deductions,noHoliday40};
+}
+const controls=['wage','hours','days'].map($);
+const schedules=[...document.querySelectorAll('[data-schedule]')];
+const [include,exclude]=document.querySelectorAll('input[name=holiday]');
+let preference=true;
+function render(){
+  const w=$('wage').value.replaceAll(',',''), h=$('hours').value.trim().replace(',','.'), d=$('days').value.trim();
+  const wage=Number(w), hours=Number(h), days=Number(d);
+  const validW=/^\d+$/.test(w)&&wage<=MAX_WAGE;
+  const validH=/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(h)&&hours<=24;
+  const validD=/^\d+$/.test(d)&&days<=7;
+  const scheduled=validH&&validD;
+  const week=scheduled?Math.round(hours*100)*days/100:null;
+  const eligible=scheduled&&week>=15;
+  const mode=document.querySelector('input[name=deduction]:checked').value;
+  const insurance=mode==='insurance',freelance=mode==='freelance';
+  const valid=validW&&scheduled;
+  const usingHoliday=eligible&&preference;
+  const plus=valid?calculate(wage,hours,days,true,mode):null;
+  const minus=valid?calculate(wage,hours,days,false,mode):null;
+  const result=usingHoliday?plus:minus;
+  const invalid=[!validW,!validH,!validD];
+  controls.forEach((el,i)=>el.setAttribute('aria-invalid',String(invalid[i])));
+  $('warning').hidden=!validW||wage>=MIN_WAGE;
+  $('error').hidden=valid;
+  text('error',!validW?'시급을 0~999,999,999원 사이의 정수로 입력해 주세요.':!validH?'근무시간은 0~24시간, 소수 둘째 자리까지 입력해 주세요.':!validD?'근무일수는 0~7일 사이의 정수로 입력해 주세요.':'');
+  schedules.forEach(el=>el.setAttribute('aria-pressed',String(scheduled&&el.dataset.schedule===hours+','+days)));
+  text('weeklyHours',asHours(week));
+  $('over').hidden=!scheduled||week<=40;
+  $('holiday').disabled=!eligible;
+  include.checked=usingHoliday;
+  exclude.checked=!usingHoliday;
+  text('holidayPrompt',!scheduled?'근무시간과 일수를 확인해 주세요.':!eligible?'주 15시간 미만은 주휴수당 대상이 아닙니다(근로기준법 제18조 제3항)':usingHoliday?'매주 같은 일정으로 개근한다고 가정합니다.':'주휴수당을 제외한 비교용 금액입니다.');
+  text('modeNote',insurance?'근로자 부담 약 9.99%와 추정 세금을 공제합니다.':freelance?'소득세 3%와 지방소득세 0.3%를 공제합니다.':'세전 월급을 그대로 표시합니다.');
+  text('context',!scheduled?'':usingHoliday?'주휴 포함':eligible?'주휴 미포함':'주휴 자동 제외');
+  text('net',valid?formatted.format(result.net):'—');
+  if(valid){
+    const unit=document.createElement('span');unit.className='currency';unit.textContent='원';$('net').appendChild(unit);
+  }
+  const pct=valid&&result.gross?100*result.net/result.gross:0;
+  $('netBar').style.width=pct+'%';
+  text('netRate','실수령 '+(valid&&result.gross?pct.toFixed(1)+'%':'—'));
+  text('deductRate','공제 '+(valid&&result.gross?(100-pct).toFixed(1)+'%':'—'));
+  for(const key of ['daily','weekly','basePay','holidayPay','gross','annual','deductions','pension','health','care','employment','insuranceTotal','incomeTax','localTax'])text(key,won(result?.[key]));
+  text('holidayHours',asHours(result?.holidayHours));
+  text('paidHours',valid?'월 유급 '+result.paidHours.toFixed(1)+'시간':'—');
+  text('equation',valid?'세전 '+won(result.gross)+' − 공제 '+won(result.deductions)+' = '+won(result.net):'입력값을 확인하면 결과가 표시됩니다.');
+  $('deductTable').hidden=mode==='none';
+  $('insRows').hidden=!insurance;
+  text('deductionTitle',insurance?'근로자 부담 · 세금 추정':freelance?'프리랜서 원천징수':'공제 없음');
+  text('insRate','약 9.99%');
+  text('taxTitle',insurance?'근로소득세':'소득세');
+  text('incomeBasis',insurance?'간이세액표 · 본인 1명':'3%');
+  text('localBasis',insurance?'소득세의 10% 추정':'0.3%');
+  text('tableTotal',won(result?.deductions));
+  const mainTaxNotice=insurance&&result?.gross>TAX_MAX ? TAX_OUTSIDE+': 월 과세급여 600만 원 초과. ' : '';
+  text('taxNote',insurance?mainTaxNotice+'국세청 근로소득 간이세액표(공제대상가족 1명) 기준 추정치입니다. 2026년 2월 27일 개정표(3월 1일 적용) 및 원천징수 비율 100%를 사용하고, 세전 월급 전액을 과세급여로 가정합니다. 2027년 세액표는 별도로 반영하지 않았습니다. 보험 가입 기준과 감면은 별도로 적용하지 않습니다.'+(result?.noHoliday40?' 이 글의 주휴 미포함 비교 기준으로 월 174시간, 건강·장기요양·고용보험은 10원 미만 절사를 적용했습니다.':''):freelance?'두 세금을 각각 원 단위로 반올림합니다.':'공제액은 0원입니다. 예상 월 실수령액은 세전 월급과 같습니다.');
+  text('onLabel',scheduled&&!eligible?'주휴 자동 제외':'주휴 포함');
+  text('withHoliday',won(plus?.net));text('withoutHoliday',won(minus?.net));
+  text('gapNet',won(valid?plus.net-minus.net:null));
+  const estimatedScenarios=insurance&&valid
+    ? [plus.gross>TAX_MAX?(!eligible?'주휴 자동 제외':'주휴 포함'):'',minus.gross>TAX_MAX?'주휴 미포함':''].filter(Boolean) : [];
+  const compareTaxNotice=estimatedScenarios.length?' '+TAX_OUTSIDE+': '+estimatedScenarios.join('·')+' 금액에 적용했습니다.':'';
+  text('netHint',(!scheduled?'근무 일정 입력 후 비교합니다.':!eligible?'주 15시간 미만은 주휴수당이 없어 두 금액이 같습니다.':week===40?'이 글의 비교 기준으로 주휴 포함 209시간, 미포함 174시간을 적용했습니다.':'같은 근무 일정과 공제 방식으로 비교한 금액입니다.')+compareTaxNotice);
+  const a=validW?calculate(wage,7,2,true,'none').gross:null;
+  const b=validW?calculate(wage,3,5,true,'none').gross:null;
+  text('gross14',won(a));text('gross15',won(b));text('gapThreshold',won(validW?b-a:null));
+}
+$('wage').addEventListener('input',event=>{
+  const el=event.target,raw=el.value.slice(0,60).normalize('NFKC');
+  const digits=raw.replace(/\D/g,'');
+  let position=raw.slice(0,el.selectionStart).replace(/\D/g,'').length;
+  if(/[.\-]/.test(raw)){el.value='';render();return}
+  const stripped=digits.replace(/^0+(?=\d)/,'');
+  position=Math.max(0,position-(digits.length-stripped.length));
+  el.value=stripped.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  let cursor=0;
+  while(position>0&&cursor<el.value.length){if(el.value[cursor]!==',')position--;cursor++}
+  el.setSelectionRange(cursor,cursor);
+  render();
+});
+['hours','days'].forEach(id=>$(id).addEventListener('input',render));
+document.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',()=>{
+  if(el.name==='holiday')preference=el.value==='on';
+  render();
+}));
+schedules.forEach(el=>el.addEventListener('click',()=>{
+  const [hours,days]=el.dataset.schedule.split(',');
+  $('hours').value=hours;$('days').value=days;render();
+}));
+$('reset').addEventListener('click',()=>{
+  $('wage').value=formatted.format(MIN_WAGE);$('hours').value='8';$('days').value='5';
+  preference=true;document.querySelector('input[value=insurance]').checked=true;render();
+});
+render();
+</script>
+</body>
+</html>
