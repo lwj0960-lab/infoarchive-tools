@@ -413,7 +413,7 @@ function annual(x,nationalRate=3){
   const settle=(paidUnits-due.totalUnits)/SCALE;
   const denominator=income+wages;
   const effective=denominator>0?(due.total/denominator)*100:null;
-  return {expenses,business,wageDeduction:wageDeduction/100,earned:earned/100,comprehensive:comprehensive/100,deductions,base:base/100,credit,...due,freelance,wageDue:wageDue.total,paid,settle,effective,gap:effective===null?null:effective-3.3};
+  return {expenses,business,wageDeduction:wageDeduction/100,earned:earned/100,comprehensive:comprehensive/100,deductions,base:base/100,credit,...due,freelance,wageDue:wageDue.total,paid,settle,effective,gap:effective===null?null:effective-nationalRate*1.1};
 }
 
 const $=id=>document.getElementById(id);
@@ -471,7 +471,7 @@ function updateAnnual(x,r,withholdingLabel){
   put('splitText','기납부세액 '+won(r.paid)+' − 총 부담 '+won(r.total)+' = '+(displaySettlement<0?'−':'')+won(Math.abs(displaySettlement))+(displaySettlement===0?'':' · '+category));
   put('effective',r.effective===null?'—':r.effective.toFixed(1)+'%');
   const shownGap=r.gap===null?null:Math.abs(r.gap).toFixed(1);
-  put('gap',shownGap===null?'':'3.3%와 실제 부담률의 차이: '+shownGap+'%p'+(shownGap==='0.0'?'':r.gap>0?' 높음':' 낮음')+' (프리랜서 수입과 근로 총급여 합계 기준)');
+  put('gap',shownGap===null?'':withholdingLabel+'와 실제 부담률의 차이: '+shownGap+'%p'+(shownGap==='0.0'?'':r.gap>0?' 높음':' 낮음')+' (프리랜서 수입과 근로 총급여 합계 기준)');
   put('deadline',displaySettlement<0?'추가납부는 일반 신고·납부기한인 5월 31일까지(예외 별도 확인).':displaySettlement>0?'신고해야 환급됩니다.':'');
   const a=$('annualRows'),b=$('paidRows');
   a.textContent='';b.textContent='';
